@@ -2122,6 +2122,9 @@ class CodexChatBackend(
         if (command.isEmpty()) return Result.failure(IllegalArgumentException("The command is empty"))
         return writeMcp(name, buildJsonObject {
             put("command", command.first())
+            // Local launchers on a phone (proot + Python) can take far longer than
+            // Codex's 10s default to answer initialize; give them room to start.
+            put("startup_timeout_sec", 60)
             if (command.size > 1) put("args", JsonArray(command.drop(1).map { JsonPrimitive(it) }))
             if (env.isNotEmpty()) put("env", JsonObject(env.mapValues { JsonPrimitive(it.value) }))
         })
